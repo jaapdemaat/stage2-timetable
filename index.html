@@ -1003,7 +1003,7 @@ footer p.rights{ margin-top: 8px; max-width: 70ch; }
 }
 .thisweek td.gone{ opacity:.5; }
 .thisweek .none{ color:var(--border); font-size:.8rem; }
-.u8note{ background:var(--u8t); color:var(--ink); border-left:3px solid var(--u8); border-radius:8px; padding:10px 12px; font-size:.85rem; line-height:1.4; }
+.u8note{ background:var(--u8t); color:var(--ink); border:1px solid var(--u8); border-radius:8px; padding:10px 12px; font-size:.85rem; line-height:1.4; }
 .u8note strong{ color:var(--u8); }
 .u8note a{ color:var(--u8); font-weight:600; }
 .u8cont{ font-size:.75rem; color:var(--muted); }
@@ -1088,7 +1088,7 @@ footer p.rights{ margin-top: 8px; max-width: 70ch; }
 
 /* deadlines + units */
 .dls{ display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
-.dlcard{ border:1px solid var(--border); border-top:3px solid var(--deadline); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:4px; }
+.dlcard{ border:1px solid var(--border); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:4px; }
 .dlcard.past{ opacity:.5; }
 .dlcard .when{ font-size:.8rem; font-weight:700; color:var(--deadline); }
 .dlcard h3{ margin:2px 0; font-size:1rem; line-height:1.25; }
@@ -1097,9 +1097,16 @@ footer p.rights{ margin-top: 8px; max-width: 70ch; }
 .sbtn{ border:1px solid var(--border); background:var(--paper); border-radius:999px; padding:5px 12px; font:inherit; font-size:.8rem; font-weight:600; cursor:pointer; color:var(--ink); text-decoration:none; }
 .sbtn.red{ border-color:var(--deadline); color:var(--deadline); }
 .sbtn:hover{ background:var(--sem-tint); }
-.units{ display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
-.unit{ border-radius:12px; padding:16px 18px; background:var(--t); border-left:4px solid var(--c); }
-.unit h3{ margin:0 0 2px; color:var(--c); font-size:1.1rem; }
+.units{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:14px; }
+.units > .unit{ display:grid; grid-row:span 5; grid-template-rows:subgrid; row-gap:10px; }
+.units > .unit > div > p:last-child, .units > .unit > div > ol:last-child{ margin-bottom:0; }
+.unit .lbl{ font-weight:700; margin:0 0 4px; }
+.unit .ulk{ display:flex; flex-direction:column; gap:4px; align-self:end; padding-top:10px; border-top:1px solid var(--border); font-size:.88rem; }
+@media (max-width:1150px){ .units{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:700px){ .units{ grid-template-columns:1fr; } }
+.unit{ border-radius:12px; padding:16px 18px; background:#fff; border:1px solid var(--border); }
+.unit h3{ margin:0 0 2px; color:var(--ink); font-size:1.1rem; display:flex; align-items:center; gap:8px; }
+.unit h3::before{ content:''; flex:none; width:10px; height:10px; border-radius:999px; background:var(--c); }
 .unit .meta{ font-size:.8rem; color:var(--muted); margin-bottom:8px; }
 .unit p, .unit li{ font-size:.9rem; }
 .unit ol{ padding-left:20px; margin:0 0 8px; }
@@ -1130,7 +1137,7 @@ html.emb .edl{ display:block; border:1px solid var(--border); border-radius:12px
 @media (max-width:560px){ .edl a.er{ grid-template-columns:1fr auto; } .edl .ed{ grid-column:1 / -1; } }
 /* embed overlay: details inside the fixed block */
 .eov{ position:fixed; inset:0; z-index:50; display:flex; align-items:flex-start; justify-content:center; padding:6px; background:rgba(20,20,20,.28); animation:xsin .14s ease-out; }
-.eov .xs{ margin:0; width:100%; max-width:980px; max-height:100%; box-sizing:border-box; overflow-y:auto; box-shadow:0 6px 24px rgba(0,0,0,.18); background:#fff; }
+.eov .xs{ margin:0; width:100%; max-width:980px; max-height:100%; box-sizing:border-box; overflow-y:auto; border:1px solid var(--c,var(--ink)); background:#fff; }
 .eov .xs::before{ content:""; position:absolute; inset:0; background:var(--t); opacity:.55; pointer-events:none; border-radius:12px; }
 .eov .xs > *{ position:relative; }
 .eov .full{ display:inline-block; margin-top:8px; font-size:.82rem; font-weight:700; color:var(--ink); }
@@ -1140,7 +1147,7 @@ html.emb .edl{ display:block; border:1px solid var(--border); border-radius:12px
 .wc .day.nd .ndw{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .wc .day.nd .ev{ width:auto; margin:0; }
 /* sources of truth */
-.adj{ border-left:4px solid var(--deadline); padding:8px 12px; background:#fdf0f2; border-radius:0; font-size:.92rem; }
+.adj{ border:1px solid var(--deadline); padding:8px 12px; background:#fdf0f2; border-radius:8px; font-size:.92rem; }
 .chk{ color:var(--muted); font-size:.85rem; }
 .sync{ margin-top:18px; border:1px solid var(--border); border-radius:12px; padding:14px 18px; background:var(--paper); }
 .sync h3{ margin:0 0 4px; font-size:1rem; } .sync p{ margin:0 0 6px; } .sync ol{ margin:0; padding-left:20px; } .sync li{ margin:0 0 6px; }
@@ -1148,7 +1155,7 @@ html.emb .edl{ display:block; border:1px solid var(--border); border-radius:12px
 .plats span{ display:block; border:1px solid rgba(0,0,0,.1); background:rgba(255,255,255,.7); border-radius:8px; padding:6px 9px; font-size:.78rem; color:var(--muted); line-height:1.35; }
 .plats b{ display:block; color:var(--ink); font-size:.86rem; margin-bottom:1px; }
 .xs .note{ font-size:.82rem; color:var(--muted); }
-.unit.plc{ grid-column:1 / -1; }
+.unit.plc{ margin-top:0; } .unit.plc h3::before{ display:none; }
 /* full width, no sidebar */
 .tag-now{ display:inline-block; line-height:1.1; margin:-4px 0 -4px 4px; vertical-align:middle; }
 html.emb #programme .controls{ position:sticky; top:0; z-index:5; background:#fff; padding:6px 0; margin:0 0 6px; }
@@ -1166,7 +1173,7 @@ header.top .intro p.jump{ max-width:none; }
 /* inline detail strip */
 .wkc{ --c:var(--ink); --t:#f4f3f5; }
 .xrow > td{ padding:0 !important; background:transparent !important; }
-.xs{ position:relative; margin:4px 6px 10px; border-radius:12px; background:var(--t,#f4f3f5); border-left:5px solid var(--c,var(--ink)); padding:14px 48px 14px 16px; font-size:.9rem; line-height:1.45; color:var(--ink); text-align:left; white-space:normal; animation:xsin .16s ease-out; }
+.xs{ position:relative; margin:4px 6px 10px; border-radius:12px; background:var(--t,#f4f3f5); border:1px solid var(--c,var(--ink)); padding:14px 48px 14px 16px; font-size:.9rem; line-height:1.45; color:var(--ink); text-align:left; white-space:normal; animation:xsin .16s ease-out; }
 @keyframes xsin{ from{ opacity:0; transform:translateY(-4px); } to{ opacity:1; transform:none; } }
 .xs .x{ position:absolute; right:10px; top:10px; width:30px; height:30px; border-radius:999px; border:1px solid rgba(0,0,0,.15); background:rgba(255,255,255,.7); font-size:1.05rem; line-height:1; cursor:pointer; color:var(--ink); }
 .xs .x:hover{ background:#fff; }
@@ -1255,6 +1262,7 @@ header.top .intro p.jump{ max-width:none; }
       <h2 class="section-title">The units</h2>
       <p>Stage 2 runs in two blocks: Units 5 and 6 side by side in weeks 1–15, then Unit 7 (weeks 16–25) and the college-wide Unit 8 (weeks 26–30). From the BA GCD Course Handbook.</p>
       <div class="units" id="unitcards"></div>
+      <div id="platcard"></div>
     </section>
 
     <div class="embbar"><span id="embnote"></span><a id="embfull" href="https://jaapdemaat.github.io/stage2-timetable/" target="_blank" rel="noopener">Full timetable ↗</a></div>
@@ -1652,8 +1660,9 @@ function renderDeadlines(){
 }
 function renderUnits(){
   document.getElementById('unitcards').innerHTML = ['u5','u6','u7','u8'].map(k => { const u = UNITS[k];
-    return `<div class="unit ${u.c}c"><h3>${esc(u.t)}</h3><div class="meta">${esc(u.meta)}</div><p>${esc(u.p)}</p>${u.los?`<p><strong>Learning outcomes</strong></p><ol>${u.los.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>`:''}${u.ass?`<p><strong>Assessment:</strong> ${esc(u.ass)}</p>`:''}<p>${u.links.map(l=>`<a href="${l.u}" target="_blank" rel="noopener">${esc(l.t)} ↗</a>`).join(' · ')}</p></div>`;
-  }).join('') + `<div class="unit plc"><h3>The five GCD Platforms</h3><div class="meta">Units 6 and 7 · Thursdays</div><p>In Unit 6 you work in two of the five Platforms, one for each project. Unit 7 builds on them, adding GCD Practices on Monday afternoons. Each Platform has its own Moodle page with briefs, tutors and rooms.</p><div class="plats">${PLATFORMS.map(p=>`<span><b>${esc(p.t)}</b>${esc(p.k)}</span>`).join('')}</div></div>`;
+    return `<div class="unit ${u.c}c"><div><h3>${esc(u.t)}</h3><div class="meta">${esc(u.meta)}</div></div><div><p>${esc(u.p)}</p></div><div>${u.los?`<p class="lbl">Learning outcomes</p><ol>${u.los.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>`:''}</div><div>${u.ass?`<p><strong>Assessment:</strong> ${esc(u.ass)}</p>`:''}</div><div class="ulk">${u.links.map(l=>`<a href="${l.u}" target="_blank" rel="noopener">${esc(l.t)} ↗</a>`).join('')}</div></div>`;
+  }).join('');
+  document.getElementById('platcard').innerHTML = `<div class="unit plc"><h3>The five GCD Platforms</h3><div class="meta">Units 6 and 7 · Thursdays</div><p>In Unit 6 you work in two of the five Platforms, one for each project. Unit 7 builds on them, adding GCD Practices on Monday afternoons. Each Platform has its own Moodle page with briefs, tutors and rooms.</p><div class="plats">${PLATFORMS.map(p=>`<span><b>${esc(p.t)}</b>${esc(p.k)}</span>`).join('')}</div></div>`;
 }
 
 /* ---------- inline detail strip ---------- */
