@@ -1134,6 +1134,11 @@ html.emb .edl{ display:block; border:1px solid var(--border); border-radius:12px
 .eov .xs::before{ content:""; position:absolute; inset:0; background:var(--t); opacity:.55; pointer-events:none; border-radius:12px; }
 .eov .xs > *{ position:relative; }
 .eov .full{ display:inline-block; margin-top:8px; font-size:.82rem; font-weight:700; color:var(--ink); }
+/* This week as a week card */
+.wc.tw{ margin:0; border:2px solid var(--ink); }
+.wc .day.gone{ opacity:.55; }
+.wc .day.nd .ndw{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.wc .day.nd .ev{ width:auto; margin:0; }
 /* full width, no sidebar */
 .tag-now{ display:inline-block; line-height:1.1; margin:-4px 0 -4px 4px; vertical-align:middle; }
 html.emb #programme .controls{ position:sticky; top:0; z-index:5; background:#fff; padding:6px 0; margin:0 0 6px; }
@@ -1474,25 +1479,28 @@ function renderStatus(){
   const [a,b] = statusLine();
   const up = EV.filter(e => e.dl && evAt(e) > now).sort((x,y)=>evAt(x)-evAt(y))[0];
   const days = ['mon','tue','wed','thu','fri'];
-  let h = `<div class="pg pg--tt thisweek"><div class="pg-head"><strong>${esc(a)}</strong><span>${esc(b)}</span></div>`;
-  if (curW>=26 && curW<=30){ h += `<div style="padding:14px 16px">${`<div class="u8note"><strong>Unit 8: Creative Unions</strong> runs college-wide, outside the GCD timetable. Your sessions, rooms and deadlines are on the <a href="${MOODLE.u8}" target="_blank" rel="noopener">Creative Unions Moodle page ↗</a></div>`}</div>`; }
-  else if (curW>=1 && curW<=25){
+  const ndl = up ? (() => { const n = dayDiff(evDate(up)); return `<button type="button" class="ev dlc dl" data-ev="${EV.indexOf(up)}">${esc(up.title)}<small>${DN[DI[up.day]]} ${fmtY(evDate(up))} · 13:00 · Week ${up.w}</small></button><span class="soon">${n===0?'Today':n===1?'Tomorrow':'In '+n+' days'}</span>`; })() : '';
+  let h;
+  if (curW>=1 && curW<=25){
     const s = weekStart(T,curW);
-    h += `<div class="pg-scroll"><table><thead><tr>${days.map(k=>{ const d=addD(s,DI[k]); const isT=DI[k]===dow; return `<th class="${isT?'tday':''}">${DN[DI[k]]} <span class="dnum">${fmt(d)}</span>${isT?' <span class="tag-now">Today</span>':''}</th>`; }).join('')}</tr></thead><tbody><tr class="has">`;
+    let rows = '';
     days.forEach(k => {
       const d = addD(s,DI[k]); const isT = DI[k]===dow;
       const evs = EV.filter(e=>e.w===curW && e.day===k);
       const lb = labsOn(d);
-      h += `<td class="${isT?'today':''} ${d<today?'gone':''}" data-day="${DN[DI[k]]} ${fmt(d)}${isT?' · today':''}">` +
-        evs.map(e=>`<button type="button" class="ev ${evC(e)} ${e.dl?'dl':''} ${e.reg?'reg':''}" data-ev="${EV.indexOf(e)}">${e.dl?'Deadline: ':''}${esc(e.title)}<small>${esc([e.sub, e.time].filter(Boolean).join(' · '))}</small></button>`).join('') +
-        lb.map(x=>`<a class="lab-l" href="${S2}#ws-${esc(x.id)}" target="_blank" rel="noopener"><span class="em">${esc(x.e)}</span>${esc(x.t)} · ${esc(x.tt.slice(0,5))} · Digital Labs</a>`).join('') +
-        (!evs.length && !lb.length ? '<span class="none">—</span>' : '') + `</td>`;
+      if (!evs.length && !lb.length) return;
+      rows += `<div class="day ${d<today?'gone':''}"><div class="dn ${isT?'today':''}">${DN[DI[k]]} ${fmt(d)}${isT?' · today':''}</div><div>` +
+        evs.map(e=>`<button type="button" class="ev ${evC(e)} ${e.dl?'dl':''}" data-ev="${EV.indexOf(e)}">${e.dl?'Deadline: ':''}${esc(e.title)}<small>${esc([e.sub, e.time].filter(Boolean).join(' · '))}</small></button>`).join('') +
+        lb.map(x=>`<a class="lab-l" href="${S2}#ws-${esc(x.id)}" target="_blank" rel="noopener"><span class="em">${esc(x.e)}</span>${esc(x.t)} · ${esc(x.tt)} · ${esc(x.room)} · Digital Labs</a>`).join('') + `</div></div>`;
     });
-    h += `</tr></tbody></table></div>`;
+    if (ndl) rows += `<div class="day nd"><div class="dn">Next deadline</div><div class="ndw">${ndl}</div></div>`;
+    h = `<div class="wc cur tw"><div><h4>Week ${curW}</h4><div class="dt">${fmt(s)} – ${fmt(addD(s,4))}</div><span class="tag-now">This week</span></div><div>${rows || '<div class="dt">Independent study and Platform work.</div>'}</div></div>`;
+  } else {
+    h = `<div class="pg pg--tt thisweek"><div class="pg-head"><strong>${esc(a)}</strong><span>${esc(b)}</span></div>`;
+    if (curW>=26 && curW<=30) h += `<div style="padding:14px 16px"><div class="u8note"><strong>Unit 8: Creative Unions</strong> runs college-wide, outside the GCD timetable. Your sessions, rooms and deadlines are on the <a href="${MOODLE.u8}" target="_blank" rel="noopener">Creative Unions Moodle page ↗</a></div></div>`;
+    if (ndl) h += `<div class="nextdl"><span class="nk">Next deadline</span>${ndl}</div>`;
+    h += `</div>`;
   }
-  if (up){ const n = dayDiff(evDate(up));
-    h += `<div class="nextdl"><span class="nk">Next deadline</span><button type="button" class="ev dlc dl" data-ev="${EV.indexOf(up)}">${esc(up.title)}<small>${DN[DI[up.day]]} ${fmtY(evDate(up))} · 13:00 · Week ${up.w}</small></button><span class="soon">${n===0?'Today':n===1?'Tomorrow':'In '+n+' days'}</span></div>`; }
-  h += `</div>`;
   document.getElementById('status').innerHTML = h;
 }
 
@@ -1753,7 +1761,14 @@ if (EMB){
   document.getElementById('embnote').textContent = EMB==='glance' ? 'Click a bar or ◆ to open it in the full timetable.' : EMB==='deadlines' ? 'Click a deadline to see its week.' : 'Click any session for details in the full timetable.';
   // in Moodle, open details in the full site rather than growing the frame
   if (EMB==='days'){
-    const land = () => { const w = winWeeks()[0]; const el = document.getElementById(mq.matches ? 'wk-'+w : 'row-'+w); if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 70)); };
+    const land = () => {
+      const w = winWeeks()[0]; const el = document.getElementById(mq.matches ? 'wk-'+w : 'row-'+w); if (!el) return;
+      const ctrl = document.querySelector('#programme .controls'); const ch = ctrl ? ctrl.getBoundingClientRect().height + 6 : 0;
+      const r = el.getBoundingClientRect(), avail = window.innerHeight - ch;
+      const top = r.top + window.scrollY;
+      const y = r.height >= avail ? top - ch - 4 : top + r.height/2 - (ch + avail/2);
+      window.scrollTo(0, Math.max(0, y));
+    };
     land(); window.addEventListener('load', land, {once:true}); if (document.fonts) document.fonts.ready.then(land);
   }
   // fixed-size blocks: show details as an overlay inside the frame
