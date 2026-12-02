@@ -1106,8 +1106,8 @@ footer p.rights{ margin-top: 8px; max-width: 70ch; }
 
 /* embed views (?embed=week|glance|deadlines) for Moodle: fixed size, no inner scroll */
 html.emb, html.emb body{ overflow:hidden; background:transparent; }
-@media (max-width:700px){ html.emb, html.emb body{ overflow-y:auto; } }
-html.emb-days, html.emb-days body{ overflow-y:auto; }
+@media (max-width:700px){ html.emb{ overflow-y:auto; } html.emb body{ overflow:visible; } }
+html.emb-days{ overflow-x:hidden; overflow-y:auto; } html.emb-days body{ overflow:visible; }
 html.emb header.top, html.emb footer, html.emb main > section, html.emb .section-title, html.emb main > section > p{ display:none !important; }
 html.emb main > section.emb-on{ display:block !important; margin:0; padding:0; border:0; }
 html.emb main > section.emb-on::before, html.emb main > section.emb-on::after{ display:none; }
@@ -1128,9 +1128,15 @@ html.emb .edl{ display:block; border:1px solid var(--border); border-radius:12px
 .edl .et{ font-weight:600; } .edl .et small{ display:block; font-weight:400; color:var(--muted); font-size:.78rem; }
 .edl .soon{ font-size:.75rem; font-weight:700; border-radius:999px; padding:2px 9px; background:var(--deadline); color:#fff; white-space:nowrap; }
 @media (max-width:560px){ .edl a.er{ grid-template-columns:1fr auto; } .edl .ed{ grid-column:1 / -1; } }
+/* embed overlay: details inside the fixed block */
+.eov{ position:fixed; inset:0; z-index:50; display:flex; align-items:flex-start; justify-content:center; padding:6px; background:rgba(20,20,20,.28); animation:xsin .14s ease-out; }
+.eov .xs{ margin:0; width:100%; max-width:980px; max-height:100%; box-sizing:border-box; overflow-y:auto; box-shadow:0 6px 24px rgba(0,0,0,.18); background:#fff; }
+.eov .xs::before{ content:""; position:absolute; inset:0; background:var(--t); opacity:.55; pointer-events:none; border-radius:12px; }
+.eov .xs > *{ position:relative; }
+.eov .full{ display:inline-block; margin-top:8px; font-size:.82rem; font-weight:700; color:var(--ink); }
 /* full width, no sidebar */
 .tag-now{ display:inline-block; line-height:1.1; margin:-4px 0 -4px 4px; vertical-align:middle; }
-html.emb #programme .controls{ display:none; }
+html.emb #programme .controls{ position:sticky; top:0; z-index:5; background:#fff; padding:6px 0; margin:0 0 6px; }
 html.emb #grid{ margin:0; }
 :root{ --max:1480px; }
 @media (min-width:1100px){ .wrap{ padding:0 40px; } }
@@ -1528,7 +1534,7 @@ function renderChips(){
 }
 
 /* ---------- week by day table ---------- */
-function renderGrid(){ document.getElementById('grid').innerHTML = [1,2].map(gridHTML).join(''); if (EMB==='days') trimWeeks(); }
+function renderGrid(){ document.getElementById('grid').innerHTML = [1,2].map(gridHTML).join(''); }
 /* embed=days: only this week and the next two */
 function winWeeks(){
   let a = curW;
@@ -1595,7 +1601,7 @@ function renderList(){
     });
     h += `<div class="wc ${n===curW?'cur':''}" id="wk-${n}"><div><h4>Week ${n}</h4><div class="dt">${fmt(s)} – ${fmt(addD(s,4))}</div>${n===curW?'<span class="tag-now">This week</span>':''}</div><div>${rows || `<div class="dt">${n>=26?'Unit 8: Creative Unions (college-wide).':'Independent study and Platform work.'}</div>`}</div></div>`;
   });
-  document.getElementById('list').innerHTML = h; if (EMB==='days') trimWeeks();
+  document.getElementById('list').innerHTML = h;
 }
 function renderBlock(){ renderChips(); renderGlance(); renderGrid(); renderList(); renderUnits(); }
 
@@ -1746,13 +1752,29 @@ if (EMB){
   document.getElementById('embfull').href = fullURL(EMB==='week' && curW>=1 && curW<=30 ? curW : 0);
   document.getElementById('embnote').textContent = EMB==='glance' ? 'Click a bar or ◆ to open it in the full timetable.' : EMB==='deadlines' ? 'Click a deadline to see its week.' : 'Click any session for details in the full timetable.';
   // in Moodle, open details in the full site rather than growing the frame
+  if (EMB==='days'){
+    const land = () => { const w = winWeeks()[0]; const el = document.getElementById(mq.matches ? 'wk-'+w : 'row-'+w); if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 70)); };
+    land(); window.addEventListener('load', land, {once:true}); if (document.fonts) document.fonts.ready.then(land);
+  }
+  // fixed-size blocks: show details as an overlay inside the frame
+  let ovTrig = null;
+  const closeOv = () => { const o = document.querySelector('.eov'); if (o){ o.remove(); if (ovTrig) ovTrig.focus({preventScroll:true}); } };
   document.addEventListener('click', ev => {
+    if (EMB==='days') return;
+    if (ev.target.closest('.eov [data-x]') || ev.target.classList.contains('eov')){ ev.stopImmediatePropagation(); closeOv(); return; }
+    if (ev.target.closest('.eov')) return;
     const t = ev.target.closest('[data-ev],[data-week],[data-unit]'); if (!t) return;
     ev.stopImmediatePropagation(); ev.preventDefault();
-    const w = t.dataset.ev ? EV[+t.dataset.ev].w : t.dataset.week ? +t.dataset.week : 0;
-    const extra = t.dataset.ev ? '&ev='+t.dataset.ev : '';
-    window.open(w ? fullURL(w).replace('#', extra+'#') : FULL + (qd?'?date='+qd:'') + '#glance-sec', '_blank', 'noopener');
+    let cls='', html='', w=0;
+    if (t.dataset.ev){ const e = EV[+t.dataset.ev]; cls = evC(e); html = evHTML(e); w = e.w; }
+    else if (t.dataset.week){ w = +t.dataset.week; cls = 'wkc'; html = weekHTML(w); }
+    else { const u = UNITS[t.dataset.unit]; cls = u.c+'c'; html = unitHTML(t.dataset.unit); }
+    closeOv(); ovTrig = t;
+    const o = document.createElement('div'); o.className = 'eov';
+    o.innerHTML = `<div class="xs ${cls}" role="dialog" aria-modal="true" aria-label="Details" tabindex="-1"><button type="button" class="x" data-x="1" aria-label="Close details">×</button>${html}${w?`<a class="full" href="${fullURL(w)}" target="_blank" rel="noopener">See week ${w} in the full timetable ↗</a>`:''}</div>`;
+    document.body.appendChild(o); o.querySelector('.xs').focus({preventScroll:true});
   }, true);
+  document.addEventListener('keydown', ev => { if (ev.key==='Escape') closeOv(); });
 } else {
   const q = new URLSearchParams(location.search), wq = +q.get('week'), eq = q.get('ev');
   if (wq){
