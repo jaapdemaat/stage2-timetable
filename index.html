@@ -1104,6 +1104,29 @@ footer p.rights{ margin-top: 8px; max-width: 70ch; }
 .unit p, .unit li{ font-size:.9rem; }
 .unit ol{ padding-left:20px; margin:0 0 8px; }
 
+/* embed views (?embed=week|glance|deadlines) for Moodle: fixed size, no inner scroll */
+html.emb, html.emb body{ overflow:hidden; background:transparent; }
+@media (max-width:700px){ html.emb, html.emb body{ overflow-y:auto; } }
+html.emb header.top, html.emb footer, html.emb main > section, html.emb .section-title, html.emb main > section > p{ display:none !important; }
+html.emb main > section.emb-on{ display:block !important; margin:0; padding:0; border:0; }
+html.emb main > section.emb-on::before, html.emb main > section.emb-on::after{ display:none; }
+html.emb .wrap{ padding:0 2px !important; max-width:none; }
+html.emb .pg, html.emb .glance{ margin:0 0 8px; }
+.embbar{ display:none; }
+html.emb .embbar{ display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:.82rem; color:var(--muted); padding:2px 2px 0; }
+html.emb .embbar a{ font-weight:700; color:var(--ink); text-decoration:none; border:1px solid var(--border); border-radius:999px; padding:5px 12px; background:var(--paper); white-space:nowrap; }
+html.emb .embbar a:hover{ background:var(--sem-tint); }
+.edl{ display:none; }
+html.emb .edl{ display:block; border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--paper); margin-bottom:8px; }
+.edl .eh{ display:flex; justify-content:space-between; padding:12px 16px; border-bottom:2px solid var(--ink); font-weight:700; }
+.edl .eh span{ font-weight:400; color:var(--muted); font-size:.85rem; }
+.edl a.er{ display:grid; grid-template-columns:150px 1fr auto; gap:12px; align-items:center; padding:10px 16px; border-top:1px solid var(--border); text-decoration:none; color:var(--ink); }
+.edl a.er:first-of-type{ border-top:0; }
+.edl a.er:hover{ background:#fdf0f2; }
+.edl .ed{ color:var(--deadline); font-weight:700; font-size:.85rem; }
+.edl .et{ font-weight:600; } .edl .et small{ display:block; font-weight:400; color:var(--muted); font-size:.78rem; }
+.edl .soon{ font-size:.75rem; font-weight:700; border-radius:999px; padding:2px 9px; background:var(--deadline); color:#fff; white-space:nowrap; }
+@media (max-width:560px){ .edl a.er{ grid-template-columns:1fr auto; } .edl .ed{ grid-column:1 / -1; } }
 /* full width, no sidebar */
 :root{ --max:1480px; }
 @media (min-width:1100px){ .wrap{ padding:0 40px; } }
@@ -1186,6 +1209,8 @@ header.top .intro p.jump{ max-width:none; }
     </section>
 
 
+    <section id="edl-sec"><div class="edl" id="edl"></div></section>
+
     <section id="deadlines">
       <h2 class="section-title">Deadlines</h2>
       <p>All deadlines are at <strong>13:00</strong>, submitted on Moodle. Add them to your calendar so nothing slips: each one comes with a reminder the day before.</p>
@@ -1199,6 +1224,7 @@ header.top .intro p.jump{ max-width:none; }
       <div class="units" id="unitcards"></div>
     </section>
 
+    <div class="embbar"><span id="embnote"></span><a id="embfull" href="https://jaapdemaat.github.io/stage2-timetable/" target="_blank" rel="noopener">Full timetable ↗</a></div>
   </main>
 </div>
 
@@ -1211,6 +1237,8 @@ header.top .intro p.jump{ max-width:none; }
 
 <script>
 {
+const EMB = new URLSearchParams(location.search).get('embed');
+if (EMB) document.documentElement.classList.add('emb');
 /* ---------- term dates (UAL undergraduate, arts.ac.uk/students/term-dates) ----------
    Add a new line each year once UAL publishes the dates. Years not listed are
    worked out from UAL's usual pattern and marked as estimated on the page. */
@@ -1684,6 +1712,43 @@ function setView(v){
 renderStatus(); renderDeadlines(); renderBlock();
 document.getElementById('foot').innerHTML = `Week dates follow UAL undergraduate term dates (<a href="https://www.arts.ac.uk/students/term-dates" target="_blank" rel="noopener">arts.ac.uk/students/term-dates</a>) and update automatically each year. Sessions come from the Stage 2 Block 1 timetable and the BA GCD Course Handbook; your Moodle unit pages are the final word. Bank holidays are worked out automatically. Digital Labs workshops shown are for 2026–27.`;
 setView(mq.matches ? 'list' : 'grid');
+/* ---------- embed views + deep links ---------- */
+const FULL = 'https://jaapdemaat.github.io/stage2-timetable/';
+const qd = new URLSearchParams(location.search).get('date');
+const fullURL = (w) => FULL + '?' + [w?'week='+w:'', qd?'date='+qd:''].filter(Boolean).join('&') + (w?'#row-'+w:'');
+function renderEDL(){
+  const up = EV.filter(e=>e.dl && evAt(e) > now).sort((a,b)=>evAt(a)-evAt(b)).slice(0,3);
+  document.getElementById('edl').innerHTML = `<div class="eh">Upcoming deadlines<span>All at 13:00 on Moodle</span></div>` +
+    (up.length ? up.map(e=>{ const n=dayDiff(evDate(e)); return `<a class="er" href="${fullURL(e.w)}" target="_blank" rel="noopener"><span class="ed">◆ ${DN[DI[e.day]].slice(0,3)} ${fmtY(evDate(e))}</span><span class="et">${esc(e.title)}<small>Week ${e.w}${e.sub?' · '+esc(e.sub):''}</small></span><span class="soon">${n===0?'Today':n===1?'Tomorrow':'In '+n+' days'}</span></a>`; }).join('')
+      : `<div style="padding:12px 16px">No more deadlines this year.</div>`);
+}
+if (EMB){
+  const map = {week:'now', glance:'glance-sec', deadlines:'edl-sec'};
+  const sec = document.getElementById(map[EMB] || 'now'); sec.classList.add('emb-on');
+  if (EMB==='deadlines') renderEDL();
+  document.getElementById('embfull').href = fullURL(EMB==='week' && curW>=1 && curW<=30 ? curW : 0);
+  document.getElementById('embnote').textContent = EMB==='glance' ? 'Click a bar or ◆ to open it in the full timetable.' : EMB==='deadlines' ? 'Click a deadline to see its week.' : 'Click any session for details in the full timetable.';
+  // in Moodle, open details in the full site rather than growing the frame
+  document.addEventListener('click', ev => {
+    const t = ev.target.closest('[data-ev],[data-week],[data-unit]'); if (!t) return;
+    ev.stopImmediatePropagation(); ev.preventDefault();
+    const w = t.dataset.ev ? EV[+t.dataset.ev].w : t.dataset.week ? +t.dataset.week : 0;
+    const extra = t.dataset.ev ? '&ev='+t.dataset.ev : '';
+    window.open(w ? fullURL(w).replace('#', extra+'#') : FULL + (qd?'?date='+qd:'') + '#glance-sec', '_blank', 'noopener');
+  }, true);
+} else {
+  const q = new URLSearchParams(location.search), wq = +q.get('week'), eq = q.get('ev');
+  if (wq){
+    const go = () => {
+      const trig = eq!=null ? document.querySelector(`#grid [data-ev="${eq}"], #list [data-ev="${eq}"]`) : document.querySelector(`#grid [data-week="${wq}"]`);
+      const visible = trig && trig.offsetParent;
+      if (visible){ if (!openKey) trig.click(); const r = trig.getBoundingClientRect(); window.scrollTo(0, window.scrollY + r.top - 90); }
+      else { const el = document.getElementById(mq.matches ? 'wk-'+wq : 'row-'+wq); if (el) window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - 20); }
+    };
+    go(); window.addEventListener('load', go, {once:true});
+  }
+}
+
 }
 </script>
 </body>
