@@ -1140,6 +1140,7 @@ html.emb .edl{ display:block; border:1px solid var(--border); border-radius:12px
 .wc .day.nd .ndw{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .wc .day.nd .ev{ width:auto; margin:0; }
 /* sources of truth */
+.adj{ border-left:4px solid var(--deadline); padding:8px 12px; background:#fdf0f2; border-radius:0; font-size:.92rem; }
 .chk{ color:var(--muted); font-size:.85rem; }
 .sync{ margin-top:18px; border:1px solid var(--border); border-radius:12px; padding:14px 18px; background:var(--paper); }
 .sync h3{ margin:0 0 4px; font-size:1rem; } .sync p{ margin:0 0 6px; } .sync ol{ margin:0; padding-left:20px; } .sync li{ margin:0 0 6px; }
@@ -1237,7 +1238,8 @@ header.top .intro p.jump{ max-width:none; }
 
     <section id="deadlines">
       <h2 class="section-title">Deadlines</h2>
-      <p>All deadlines are at <strong>13:00</strong>, submitted on Moodle. This page shows the <strong>week and day</strong> to help you plan. <strong>Moodle is the official record:</strong> the exact date, what to submit and any extension you have are on the Moodle assignment.</p>
+      <p>All deadlines are at <strong>13:00</strong>, submitted on Moodle. This page shows the <strong>week and day</strong> to help you plan. <strong>Moodle is the official record:</strong> the exact date and what to submit are on the Moodle assignment.</p>
+      <p class="adj"><strong>ISA or PCSA?</strong> If you have an Individual Support Agreement (ISA) or PCSA, you may use the <strong>Adjusted Assessment deadline</strong>. Email <a href="mailto:gcdadmin@arts.ac.uk">gcdadmin@arts.ac.uk</a> at least 2 weeks before the standard deadline. See the <a href="https://www.arts.ac.uk/students/student-services/disability-and-dyslexia/disability-and-dyslexia-what-to-expect" target="_blank" rel="noopener">Disability Service pages ↗</a>.</p>
       <div class="dls" id="dls"></div>
       <div class="sync">
         <h3>Get your deadlines and sessions in Outlook</h3>
@@ -1686,7 +1688,7 @@ function expand(trig, key, cls, html){
 }
 const lks = ls => ls && ls.length ? ls.map(l=>`<a href="${l.u}" target="_blank" rel="noopener">${esc(l.t)} ↗</a>`).join('') : '';
 const catName = {sup:'Support', lec:'Stage 2 lecture', u5:'Unit 5', u6:'Unit 6', u7:'Unit 7', u8:'Unit 8', hol:'Closed'};
-/* deadlines: week + day only; exact date and any extension live on Moodle */
+/* deadlines: week + day only; exact date lives on Moodle */
 const wkAway = e => { const d = Math.round((weekStart(T,e.w) - weekStart(T, Math.max(1,Math.min(30,curW>=1?curW:1)))) / 864e5 / 7); return curW<1 ? '' : d<=0 ? 'This week' : d===1 ? 'Next week' : 'In '+d+' weeks'; };
 const dlWhen = e => `Week ${e.w} · ${DN[DI[e.day]]} · 13:00`;
 const isPlat = e => (e.cat==='u6'||e.cat==='u7') && /platform|briefing workshop|open studio|presentation/i.test(e.title+' '+(e.sub||'')) && !e.dl;
@@ -1698,12 +1700,12 @@ function evHTML(e){
     e.agenda ? `<div class="lb">Agenda</div><ul>${e.agenda.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>` : '',
     e.pre ? `<div class="lb">Pre-task</div><p>${esc(e.pre)}</p>` : '',
     e.watch ? `<div class="lb">Watch</div><ul>${e.watch.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>` : '',
-    e.dl ? `<p>Submit on Moodle by <strong>13:00</strong>. Moodle is the official record: the exact date, what to submit and any extension you have are on the assignment there.</p>` : '',
+    e.dl ? `<p>Submit on Moodle by <strong>13:00</strong>. Moodle is the official record: the exact date and what to submit are on the assignment there. With an ISA or PCSA you may use the Adjusted Assessment deadline: email gcdadmin@arts.ac.uk at least 2 weeks before the standard deadline.</p>` : '',
     isPlat(e) ? `<div class="lb">The five Platforms</div><div class="plats">${PLATFORMS.map(p=>`<span><b>${esc(p.t)}</b>${esc(p.k)}</span>`).join('')}</div><p class="note">Your own Platform's brief, tutors and room are on its Moodle page.</p>` : '',
   ].join('') || `<p>${e.reg ? 'Regular timetabled session.' : ''}</p>`;
   const right = lks(e.links) + (!e.dl && e.cat!=='hol' ? `<a href="${CELCAT}" target="_blank" rel="noopener">Times and rooms on CELCAT ↗</a>` : '');
   return `<div><span class="kind">${e.dl?'Deadline':catName[e.cat]}</span><span class="hd">${esc(e.title)}</span></div>
-    <div class="when">${e.dl ? dlWhen(e)+' · exact date and any extension on Moodle' : `${DN[DI[e.day]]} ${fmtY(evDate(e))}${e.time?' · '+esc(e.time):''} · Week ${e.w}`}</div>
+    <div class="when">${e.dl ? dlWhen(e)+' · exact date on Moodle' : `${DN[DI[e.day]]} ${fmtY(evDate(e))}${e.time?' · '+esc(e.time):''} · Week ${e.w}`}</div>
     <div class="cols"><div>${text}</div><div class="lks">${right}</div></div>`;
 }
 function weekHTML(n){
