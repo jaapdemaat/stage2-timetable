@@ -1139,6 +1139,15 @@ html.emb .edl{ display:block; border:1px solid var(--border); border-radius:12px
 .wc .day.gone{ opacity:.55; }
 .wc .day.nd .ndw{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .wc .day.nd .ev{ width:auto; margin:0; }
+/* sources of truth */
+.chk{ color:var(--muted); font-size:.85rem; }
+.sync{ margin-top:18px; border:1px solid var(--border); border-radius:12px; padding:14px 18px; background:var(--paper); }
+.sync h3{ margin:0 0 4px; font-size:1rem; } .sync p{ margin:0 0 6px; } .sync ol{ margin:0; padding-left:20px; } .sync li{ margin:0 0 6px; }
+.plats{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:6px; margin:4px 0 6px; }
+.plats span{ display:block; border:1px solid rgba(0,0,0,.1); background:rgba(255,255,255,.7); border-radius:8px; padding:6px 9px; font-size:.78rem; color:var(--muted); line-height:1.35; }
+.plats b{ display:block; color:var(--ink); font-size:.86rem; margin-bottom:1px; }
+.xs .note{ font-size:.82rem; color:var(--muted); }
+.unit.plc{ grid-column:1 / -1; }
 /* full width, no sidebar */
 .tag-now{ display:inline-block; line-height:1.1; margin:-4px 0 -4px 4px; vertical-align:middle; }
 html.emb #programme .controls{ position:sticky; top:0; z-index:5; background:#fff; padding:6px 0; margin:0 0 6px; }
@@ -1228,9 +1237,16 @@ header.top .intro p.jump{ max-width:none; }
 
     <section id="deadlines">
       <h2 class="section-title">Deadlines</h2>
-      <p>All deadlines are at <strong>13:00</strong>, submitted on Moodle. Add them to your calendar so nothing slips: each one comes with a reminder the day before.</p>
+      <p>All deadlines are at <strong>13:00</strong>, submitted on Moodle. This page shows the <strong>week and day</strong> to help you plan. <strong>Moodle is the official record:</strong> the exact date, what to submit and any extension you have are on the Moodle assignment.</p>
       <div class="dls" id="dls"></div>
-      <p style="margin-top:16px"><button class="btn-book" type="button" id="allics" style="border:0;cursor:pointer;font-family:inherit">Add all Stage 2 deadlines to my calendar</button></p>
+      <div class="sync">
+        <h3>Get your deadlines and sessions in Outlook</h3>
+        <p>Subscribe once and your calendar stays up to date by itself, so you'll see any change the moment it's made.</p>
+        <ol>
+          <li><strong>Deadlines from Moodle:</strong> open the <a href="https://moodle.arts.ac.uk/calendar/export.php" target="_blank" rel="noopener">Moodle calendar export ↗</a>, choose <em>Events related to courses</em> and <em>Recent and next 60 days</em>, then <em>Get calendar URL</em>. In Outlook, choose <em>Add calendar → Subscribe from web</em> and paste the link.</li>
+          <li><strong>Sessions and rooms from CELCAT:</strong> sign in to <a href="https://mytimetable.arts.ac.uk/" target="_blank" rel="noopener">your UAL timetable (CELCAT) ↗</a> with your UAL login and use its calendar subscription option to add it to Outlook. Guidance is on the <a href="https://www.arts.ac.uk/students/student-timetables/your-ual-timetable" target="_blank" rel="noopener">UAL student timetables page ↗</a>.</li>
+        </ol>
+      </div>
     </section>
 
     <section id="units">
@@ -1323,6 +1339,16 @@ const DI = {mon:0,tue:1,wed:2,thu:3,fri:4};
 const U5W = {1:['Expanding Research','Gathering and experimenting: methods for research.'],2:['Questioning Your Sources','Critical engagement with references.'],3:['Building Archives','Building and keeping the story: how a collection shapes the story it tells.'],4:['Framing Your Story','Telling the story: community, and who your work is with or for.'],5:['Structuring Conversations','Investigating the story through interviews with a partner.'],6:['The Bridge · Part 1','Phase 2 begins: from investigating others to examining your own work.'],7:['The Bridge · Part 2','Turning your five pieces into a single through-line that reads.'],8:['U5 Midpoint Peer Review','A checkpoint: reflect on Units 5 and 6 so far and get feedback on your thinking.'],9:['CRL Mapping Connections','Community Resources List: your own Unit 6 work at the centre of the map.'],10:['Publishing Your Practice · Part 1','How your collective works: who decides, communication, cost and time.'],11:['Publishing Your Practice · Part 2','Your publications themselves: how they are written, edited, designed and distributed.'],12:['Hand-in Preparation','Getting ready for Open Studio as an event, including access.'],13:['Open Studio','Show the thinking behind how you published your critical report.']};
 
 const U5I = {"1": "Before this workshop, you watched the Powers of Ten video in the Stage 2 lecture. This video shows how perspective shifts when you zoom in and out — from the vast cosmos to a single atom.", "2": "This week you'll interrogate Daniel van der Velden's Research and Destroy with hard questions. What's being claimed?", "3": "In 741.6092, Laura Knight's lecture/workshop, we saw how a collection is never neutral: what is gathered, kept and ordered gives a specific shape to the story it tells.", "4": "Community can mean many things in the context of your design work: a community of practice, a community you belong to, a community you're representing, or a community you're creating work with or for.", "5": "A good question helps someone say what they already half-know but have not yet put into words. As an interviewer, your job today is not to satisfy your own curiosity but to help your partner articulate their work, especially the parts they find hard to pin down or are unsure how others read.", "6": "Phase 2: Positioning begins with a deliberate shift. You've spent five weeks investigating.", "7": "Last week you found your spine: your five pieces reordered into a single through-line and joined up. Today we make it read.", "8": "Your midpoint hand-in is a checkpoint. It's not a final assessment — it's a moment to pause, reflect on what you've learned so far in Unit 5 and Unit 6, and get feedback on your thinking.", "9": "In Week 1 you put a Platform reference at the centre of a map and followed where it led. This week your own work from Unit 6 Project 1 and 2 takes that place.", "10": "Making it isn't the same as publishing it, though.", "11": "Last week, Questions 1–4 were about how your collective works together: who decides, how you communicate, what it costs and how long things take.", "12": "Next week your work goes on a table in front of people you've never met. Open Studio is an event, and Waerea's point is that events raise every access question at once: getting in, getting around, timing, how comfortable people feel.", "13": "You've spent weeks thinking about how to publish your critical report. You've made decisions about roles, communication, cost, timeline, writing, editing, design, and distribution."};
+/* the five GCD Platforms (Course Handbook 2026-27) */
+const PLATFORMS = [
+  {t:'Experience & Environment', k:'exhibition design, interaction design, participatory design, speculative and critical design, emergent communication'},
+  {t:'Information & Systems', k:'information design, data visualisation and mapping, typographic and diagrammatic systems, publishing'},
+  {t:'Narrative & Voice', k:'single and sequential storytelling, illustrating, image-making, speculative imaginings'},
+  {t:'Strategy & Identity', k:'visual identity, brand positioning, strategic communication, advertising, behavioural design'},
+  {t:'Time & Movement', k:'moving image, animation, audio-visual design, time-based storytelling'},
+];
+const CELCAT = 'https://mytimetable.arts.ac.uk/';
+const MCAL = 'https://moodle.arts.ac.uk/calendar/export.php';
 const EV = [];
 const add = (w, day, cat, title, o={}) => EV.push(Object.assign({w, day, cat, title}, o));
 for (let n=1;n<=13;n++){ const [t,d]=U5W[n]; add(n,'wed','u5',t,{desc:d, intro:U5I[n], time:'10:00–13:00', links:[L.u5w(n), L.u5m]}); }
@@ -1479,7 +1505,7 @@ function renderStatus(){
   const [a,b] = statusLine();
   const up = EV.filter(e => e.dl && evAt(e) > now).sort((x,y)=>evAt(x)-evAt(y))[0];
   const days = ['mon','tue','wed','thu','fri'];
-  const ndl = up ? (() => { const n = dayDiff(evDate(up)); return `<button type="button" class="ev dlc dl" data-ev="${EV.indexOf(up)}">${esc(up.title)}<small>${DN[DI[up.day]]} ${fmtY(evDate(up))} · 13:00 · Week ${up.w}</small></button><span class="soon">${n===0?'Today':n===1?'Tomorrow':'In '+n+' days'}</span>`; })() : '';
+  const ndl = up ? (() => { const n = dayDiff(evDate(up)); return `<button type="button" class="ev dlc dl" data-ev="${EV.indexOf(up)}">${esc(up.title)}<small>${dlWhen(up)} · exact date on Moodle</small></button><span class="soon">${wkAway(up)}</span>`; })() : '';
   let h;
   if (curW>=1 && curW<=25){
     const s = weekStart(T,curW);
@@ -1618,14 +1644,14 @@ function renderDeadlines(){
   const list = EV.filter(e=>e.dl).sort((a,b)=>evAt(a)-evAt(b));
   document.getElementById('dls').innerHTML = list.map(e => {
     const past = evAt(e) < now, n = dayDiff(evDate(e));
-    return `<div class="dlcard ${past?'past':''}" id="dl-${EV.indexOf(e)}"><div class="when">◆ ${DN[DI[e.day]]} ${fmtY(evDate(e))} · 13:00</div><h3>${esc(e.title)}</h3><div class="cd">Week ${e.w}${e.sub?' · '+esc(e.sub):''} · ${past?'passed':n===0?'today':n===1?'tomorrow':'in '+n+' days'}</div>
-      <div class="acts"><button class="sbtn red" type="button" data-ics="${EV.indexOf(e)}">Add to calendar</button><button class="sbtn" type="button" data-ev="${EV.indexOf(e)}">Details</button></div></div>`;
+    return `<div class="dlcard ${past?'past':''}" id="dl-${EV.indexOf(e)}"><div class="when">◆ ${dlWhen(e)}</div><h3>${esc(e.title)}</h3><div class="cd">${e.sub?esc(e.sub)+' · ':''}${past?'passed':wkAway(e).toLowerCase()}</div>
+      <div class="acts">${e.links&&e.links[0]?`<a class="sbtn red" href="${e.links[0].u}" target="_blank" rel="noopener">Check on Moodle ↗</a>`:''}<button class="sbtn" type="button" data-ev="${EV.indexOf(e)}">Details</button></div></div>`;
   }).join('');
 }
 function renderUnits(){
   document.getElementById('unitcards').innerHTML = ['u5','u6','u7','u8'].map(k => { const u = UNITS[k];
     return `<div class="unit ${u.c}c"><h3>${esc(u.t)}</h3><div class="meta">${esc(u.meta)}</div><p>${esc(u.p)}</p>${u.los?`<p><strong>Learning outcomes</strong></p><ol>${u.los.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>`:''}${u.ass?`<p><strong>Assessment:</strong> ${esc(u.ass)}</p>`:''}<p>${u.links.map(l=>`<a href="${l.u}" target="_blank" rel="noopener">${esc(l.t)} ↗</a>`).join(' · ')}</p></div>`;
-  }).join('');
+  }).join('') + `<div class="unit plc"><h3>The five GCD Platforms</h3><div class="meta">Units 6 and 7 · Thursdays</div><p>In Unit 6 you work in two of the five Platforms, one for each project. Unit 7 builds on them, adding GCD Practices on Monday afternoons. Each Platform has its own Moodle page with briefs, tutors and rooms.</p><div class="plats">${PLATFORMS.map(p=>`<span><b>${esc(p.t)}</b>${esc(p.k)}</span>`).join('')}</div></div>`;
 }
 
 /* ---------- inline detail strip ---------- */
@@ -1660,6 +1686,10 @@ function expand(trig, key, cls, html){
 }
 const lks = ls => ls && ls.length ? ls.map(l=>`<a href="${l.u}" target="_blank" rel="noopener">${esc(l.t)} ↗</a>`).join('') : '';
 const catName = {sup:'Support', lec:'Stage 2 lecture', u5:'Unit 5', u6:'Unit 6', u7:'Unit 7', u8:'Unit 8', hol:'Closed'};
+/* deadlines: week + day only; exact date and any extension live on Moodle */
+const wkAway = e => { const d = Math.round((weekStart(T,e.w) - weekStart(T, Math.max(1,Math.min(30,curW>=1?curW:1)))) / 864e5 / 7); return curW<1 ? '' : d<=0 ? 'This week' : d===1 ? 'Next week' : 'In '+d+' weeks'; };
+const dlWhen = e => `Week ${e.w} · ${DN[DI[e.day]]} · 13:00`;
+const isPlat = e => (e.cat==='u6'||e.cat==='u7') && /platform|briefing workshop|open studio|presentation/i.test(e.title+' '+(e.sub||'')) && !e.dl;
 function evHTML(e){
   const i = EV.indexOf(e);
   const text = [
@@ -1668,11 +1698,12 @@ function evHTML(e){
     e.agenda ? `<div class="lb">Agenda</div><ul>${e.agenda.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>` : '',
     e.pre ? `<div class="lb">Pre-task</div><p>${esc(e.pre)}</p>` : '',
     e.watch ? `<div class="lb">Watch</div><ul>${e.watch.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>` : '',
-    e.dl ? `<p>Submit on Moodle by <strong>13:00</strong>.</p>` : '',
+    e.dl ? `<p>Submit on Moodle by <strong>13:00</strong>. Moodle is the official record: the exact date, what to submit and any extension you have are on the assignment there.</p>` : '',
+    isPlat(e) ? `<div class="lb">The five Platforms</div><div class="plats">${PLATFORMS.map(p=>`<span><b>${esc(p.t)}</b>${esc(p.k)}</span>`).join('')}</div><p class="note">Your own Platform's brief, tutors and room are on its Moodle page.</p>` : '',
   ].join('') || `<p>${e.reg ? 'Regular timetabled session.' : ''}</p>`;
-  const right = (e.dl ? `<button type="button" class="red" data-ics="${i}">Add to calendar</button>` : '') + lks(e.links);
+  const right = lks(e.links) + (!e.dl && e.cat!=='hol' ? `<a href="${CELCAT}" target="_blank" rel="noopener">Times and rooms on CELCAT ↗</a>` : '');
   return `<div><span class="kind">${e.dl?'Deadline':catName[e.cat]}</span><span class="hd">${esc(e.title)}</span></div>
-    <div class="when">${DN[DI[e.day]]} ${fmtY(evDate(e))}${e.time?' · '+esc(e.time):''} · Week ${e.w}</div>
+    <div class="when">${e.dl ? dlWhen(e)+' · exact date and any extension on Moodle' : `${DN[DI[e.day]]} ${fmtY(evDate(e))}${e.time?' · '+esc(e.time):''} · Week ${e.w}`}</div>
     <div class="cols"><div>${text}</div><div class="lks">${right}</div></div>`;
 }
 function weekHTML(n){
@@ -1723,12 +1754,11 @@ document.addEventListener('click', ev => {
   else if (t.dataset.week) expand(t, 'w'+t.dataset.week, 'wkc', weekHTML(+t.dataset.week));
   else if (t.dataset.unit){ const u = UNITS[t.dataset.unit]; expand(t, 'u'+t.dataset.unit, u.c+'c', unitHTML(t.dataset.unit)); }
   else if (t.dataset.ev){ const e = EV[+t.dataset.ev]; expand(t, 'e'+t.dataset.ev, evC(e), evHTML(e)); }
-  else if (t.dataset.ics){ const e = EV[+t.dataset.ics]; download(`deadline-week${e.w}.ics`, ics([e])); }
   else if (t.dataset.view) setView(t.dataset.view);
   else if (t.dataset.f){ closeX(false); state.f = t.dataset.f; renderChips(); renderGrid(); renderList(); }
 });
 document.addEventListener('keydown', ev => { if (ev.key==='Escape' && openKey) closeX(true); });
-document.getElementById('allics').onclick = () => download(`stage2-deadlines-${Y}.ics`, ics(EV.filter(e=>e.dl)));
+
 
 const mq = window.matchMedia('(max-width:700px)');
 function setView(v){
@@ -1750,7 +1780,7 @@ const fullURL = (w) => FULL + '?' + [w?'week='+w:'', qd?'date='+qd:''].filter(Bo
 function renderEDL(){
   const up = EV.filter(e=>e.dl && evAt(e) > now).sort((a,b)=>evAt(a)-evAt(b)).slice(0,3);
   document.getElementById('edl').innerHTML = `<div class="eh">Upcoming deadlines<span>All at 13:00 on Moodle</span></div>` +
-    (up.length ? up.map(e=>{ const n=dayDiff(evDate(e)); return `<a class="er" href="${fullURL(e.w)}" target="_blank" rel="noopener"><span class="ed">◆ ${DN[DI[e.day]].slice(0,3)} ${fmtY(evDate(e))}</span><span class="et">${esc(e.title)}<small>Week ${e.w}${e.sub?' · '+esc(e.sub):''}</small></span><span class="soon">${n===0?'Today':n===1?'Tomorrow':'In '+n+' days'}</span></a>`; }).join('')
+    (up.length ? up.map(e=>{ const n=dayDiff(evDate(e)); return `<a class="er" href="${fullURL(e.w)}" target="_blank" rel="noopener"><span class="ed">◆ Week ${e.w} · ${DN[DI[e.day]].slice(0,3)}</span><span class="et">${esc(e.title)}<small>Week ${e.w}${e.sub?' · '+esc(e.sub):''}</small></span><span class="soon">${wkAway(e)}</span></a>`; }).join('')
       : `<div style="padding:12px 16px">No more deadlines this year.</div>`);
 }
 if (EMB){
