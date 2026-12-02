@@ -1105,8 +1105,8 @@ footer p.rights{ margin-top: 8px; max-width: 70ch; }
 @media (max-width:1150px){ .units{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:700px){ .units{ grid-template-columns:1fr; } }
 .unit{ border-radius:12px; padding:16px 18px; background:#fff; border:1px solid var(--border); }
-.unit h3{ margin:0 0 2px; color:var(--ink); font-size:1.1rem; display:flex; align-items:center; gap:8px; }
-.unit h3::before{ content:''; flex:none; width:10px; height:10px; border-radius:999px; background:var(--c); }
+.unit h3{ margin:0 0 2px; color:var(--ink); font-size:1.1rem; line-height:1.3; display:flex; align-items:flex-start; gap:8px; }
+.unit h3::before{ content:''; flex:none; width:10px; height:10px; margin-top:calc((1.3em - 10px) / 2); border-radius:999px; background:var(--c); }
 .unit .meta{ font-size:.8rem; color:var(--muted); margin-bottom:8px; }
 .unit p, .unit li{ font-size:.9rem; }
 .unit ol{ padding-left:20px; margin:0 0 8px; }
@@ -1253,14 +1253,14 @@ header.top .intro p.jump{ max-width:none; }
         <p>Subscribe once and your calendar stays up to date by itself, so you'll see any change the moment it's made.</p>
         <ol>
           <li><strong>Deadlines from Moodle:</strong> open the <a href="https://moodle.arts.ac.uk/calendar/export.php" target="_blank" rel="noopener">Moodle calendar export ↗</a>, choose <em>Events related to courses</em> and <em>Recent and next 60 days</em>, then <em>Get calendar URL</em>. In Outlook, choose <em>Add calendar → Subscribe from web</em> and paste the link.</li>
-          <li><strong>Sessions and rooms from CELCAT:</strong> sign in to <a href="https://mytimetable.arts.ac.uk/" target="_blank" rel="noopener">your UAL timetable (CELCAT) ↗</a> with your UAL login and use its calendar subscription option to add it to Outlook. Guidance is on the <a href="https://www.arts.ac.uk/students/student-timetables/your-ual-timetable" target="_blank" rel="noopener">UAL student timetables page ↗</a>.</li>
+          <li><strong>Sessions and rooms from My Timetable:</strong> sign in to <a href="https://mytimetable.arts.ac.uk/" target="_blank" rel="noopener">My Timetable (mytimetable.arts.ac.uk) ↗</a> with your UAL login and use its calendar subscription option to add it to Outlook. Guidance is on the <a href="https://www.arts.ac.uk/students/student-timetables/your-ual-timetable" target="_blank" rel="noopener">UAL student timetables page ↗</a>.</li>
         </ol>
       </div>
     </section>
 
     <section id="units">
       <h2 class="section-title">The units</h2>
-      <p>Stage 2 runs in two blocks: Units 5 and 6 side by side in weeks 1–15, then Unit 7 (weeks 16–25) and the college-wide Unit 8 (weeks 26–30). From the BA GCD Course Handbook.</p>
+      <p>Stage 2 runs in two blocks: Units 5 and 6 side by side in weeks 1–15, then Unit 7 (weeks 16–25) and the college-wide Unit 8 (weeks 26–30).</p>
       <div class="units" id="unitcards"></div>
       <div id="platcard"></div>
     </section>
@@ -1712,7 +1712,7 @@ function evHTML(e){
     e.dl ? `<p>Submit on Moodle by <strong>13:00</strong>. Moodle is the official record: the exact date and what to submit are on the assignment there. With an ISA or PCSA you may use the Adjusted Assessment deadline: email gcdadmin@arts.ac.uk at least 2 weeks before the standard deadline.</p>` : '',
     isPlat(e) ? `<div class="lb">The five Platforms</div><div class="plats">${PLATFORMS.map(p=>`<span><b>${esc(p.t)}</b>${esc(p.k)}</span>`).join('')}</div><p class="note">Your own Platform's brief, tutors and room are on its Moodle page.</p>` : '',
   ].join('') || `<p>${e.reg ? 'Regular timetabled session.' : ''}</p>`;
-  const right = lks(e.links) + (!e.dl && e.cat!=='hol' ? `<a href="${CELCAT}" target="_blank" rel="noopener">Times and rooms on CELCAT ↗</a>` : '');
+  const right = lks(e.links) + (!e.dl && e.cat!=='hol' ? `<a href="${CELCAT}" target="_blank" rel="noopener">Times and rooms on My Timetable ↗</a>` : '');
   return `<div><span class="kind">${e.dl?'Deadline':catName[e.cat]}</span><span class="hd">${esc(e.title)}</span></div>
     <div class="when">${e.dl ? dlWhen(e)+' · exact date on Moodle' : `${DN[DI[e.day]]} ${fmtY(evDate(e))}${e.time?' · '+esc(e.time):''} · Week ${e.w}`}</div>
     <div class="cols"><div>${text}</div><div class="lks">${right}</div></div>`;
@@ -1782,7 +1782,7 @@ function setView(v){
 (mq.addEventListener ? mq.addEventListener('change', ()=>setView(state.view)) : mq.addListener(()=>setView(state.view)));
 
 renderStatus(); renderDeadlines(); renderBlock();
-document.getElementById('foot').innerHTML = `Week dates follow UAL undergraduate term dates (<a href="https://www.arts.ac.uk/students/term-dates" target="_blank" rel="noopener">arts.ac.uk/students/term-dates</a>) and update automatically each year. Sessions come from the Stage 2 Block 1 timetable and the BA GCD Course Handbook; your Moodle unit pages are the final word. Bank holidays are worked out automatically. Digital Labs workshops shown are for 2026–27.`;
+document.getElementById('foot').innerHTML = `Weeks follow <a href="https://www.arts.ac.uk/students/term-dates" target="_blank" rel="noopener">UAL term dates</a>. For deadlines and what to submit, Moodle is the official record. For session times and rooms, check <a href="${CELCAT}" target="_blank" rel="noopener">My Timetable</a>.`;
 setView(mq.matches ? 'list' : 'grid');
 /* ---------- embed views + deep links ---------- */
 const FULL = 'https://jaapdemaat.github.io/stage2-timetable/';
