@@ -1107,13 +1107,14 @@ footer p.rights{ margin-top: 8px; max-width: 70ch; }
 /* embed views (?embed=week|glance|deadlines) for Moodle: fixed size, no inner scroll */
 html.emb, html.emb body{ overflow:hidden; background:transparent; }
 @media (max-width:700px){ html.emb, html.emb body{ overflow-y:auto; } }
+html.emb-days, html.emb-days body{ overflow-y:auto; }
 html.emb header.top, html.emb footer, html.emb main > section, html.emb .section-title, html.emb main > section > p{ display:none !important; }
 html.emb main > section.emb-on{ display:block !important; margin:0; padding:0; border:0; }
 html.emb main > section.emb-on::before, html.emb main > section.emb-on::after{ display:none; }
 html.emb .wrap{ padding:0 2px !important; max-width:none; }
 html.emb .pg, html.emb .glance{ margin:0 0 8px; }
 .embbar{ display:none; }
-html.emb .embbar{ display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:.82rem; color:var(--muted); padding:2px 2px 0; }
+html.emb .embbar{ display:none; justify-content:space-between; align-items:center; gap:10px; font-size:.82rem; color:var(--muted); padding:2px 2px 0; }
 html.emb .embbar a{ font-weight:700; color:var(--ink); text-decoration:none; border:1px solid var(--border); border-radius:999px; padding:5px 12px; background:var(--paper); white-space:nowrap; }
 html.emb .embbar a:hover{ background:var(--sem-tint); }
 .edl{ display:none; }
@@ -1128,6 +1129,9 @@ html.emb .edl{ display:block; border:1px solid var(--border); border-radius:12px
 .edl .soon{ font-size:.75rem; font-weight:700; border-radius:999px; padding:2px 9px; background:var(--deadline); color:#fff; white-space:nowrap; }
 @media (max-width:560px){ .edl a.er{ grid-template-columns:1fr auto; } .edl .ed{ grid-column:1 / -1; } }
 /* full width, no sidebar */
+.tag-now{ display:inline-block; line-height:1.1; margin:-4px 0 -4px 4px; vertical-align:middle; }
+html.emb #programme .controls{ display:none; }
+html.emb #grid{ margin:0; }
 :root{ --max:1480px; }
 @media (min-width:1100px){ .wrap{ padding:0 40px; } }
 @media (min-width:1400px){ .wrap{ padding:0 48px; } }
@@ -1238,7 +1242,7 @@ header.top .intro p.jump{ max-width:none; }
 <script>
 {
 const EMB = new URLSearchParams(location.search).get('embed');
-if (EMB) document.documentElement.classList.add('emb');
+if (EMB) document.documentElement.classList.add('emb', 'emb-'+EMB);
 /* ---------- term dates (UAL undergraduate, arts.ac.uk/students/term-dates) ----------
    Add a new line each year once UAL publishes the dates. Years not listed are
    worked out from UAL's usual pattern and marked as estimated on the page. */
@@ -1524,7 +1528,20 @@ function renderChips(){
 }
 
 /* ---------- week by day table ---------- */
-function renderGrid(){ document.getElementById('grid').innerHTML = [1,2].map(gridHTML).join(''); }
+function renderGrid(){ document.getElementById('grid').innerHTML = [1,2].map(gridHTML).join(''); if (EMB==='days') trimWeeks(); }
+/* embed=days: only this week and the next two */
+function winWeeks(){
+  let a = curW;
+  if (!(a>=1 && a<=30)){ a = 1; for (let n=1;n<=30;n++){ if (weekStart(T,n) > today){ a=n; break; } if (n===30) a=27; } }
+  a = Math.min(a, 28); return [a, a+2];
+}
+function trimWeeks(){
+  const [a,b] = winWeeks();
+  document.querySelectorAll('#grid tbody tr').forEach(tr => { const m = /^row-(\d+)$/.exec(tr.id||''); const n = m ? +m[1] : 0; tr.style.display = (n>=a && n<=b) ? '' : 'none'; });
+  document.querySelectorAll('#grid .pg').forEach(pg => { pg.style.display = [...pg.querySelectorAll('tbody tr')].some(tr=>tr.style.display!=='none') ? '' : 'none'; });
+  document.querySelectorAll('#list [id^="wk-"]').forEach(el => { const n = +el.id.slice(3); el.style.display = (n>=a && n<=b) ? '' : 'none'; });
+  document.querySelectorAll('#list > *:not([id^="wk-"])').forEach(el => { if (!el.querySelector('[id^="wk-"]')) el.style.display='none'; });
+}
 function gridHTML(bi){
   const days = ['mon','tue','wed','thu','fri'], bk = BLOCKS[bi];
   let h = `<div class="pg pg--tt"><div class="pg-head"><strong>${bk.name}</strong><span>${esc(bk.sub)}</span></div><div class="pg-scroll"><table><thead><tr><th>Week</th>${days.map(k=>`<th>${DN[DI[k]]}</th>`).join('')}</tr></thead><tbody>`;
@@ -1578,7 +1595,7 @@ function renderList(){
     });
     h += `<div class="wc ${n===curW?'cur':''}" id="wk-${n}"><div><h4>Week ${n}</h4><div class="dt">${fmt(s)} – ${fmt(addD(s,4))}</div>${n===curW?'<span class="tag-now">This week</span>':''}</div><div>${rows || `<div class="dt">${n>=26?'Unit 8: Creative Unions (college-wide).':'Independent study and Platform work.'}</div>`}</div></div>`;
   });
-  document.getElementById('list').innerHTML = h;
+  document.getElementById('list').innerHTML = h; if (EMB==='days') trimWeeks();
 }
 function renderBlock(){ renderChips(); renderGlance(); renderGrid(); renderList(); renderUnits(); }
 
@@ -1723,7 +1740,7 @@ function renderEDL(){
       : `<div style="padding:12px 16px">No more deadlines this year.</div>`);
 }
 if (EMB){
-  const map = {week:'now', glance:'glance-sec', deadlines:'edl-sec'};
+  const map = {week:'now', glance:'glance-sec', deadlines:'edl-sec', days:'programme'};
   const sec = document.getElementById(map[EMB] || 'now'); sec.classList.add('emb-on');
   if (EMB==='deadlines') renderEDL();
   document.getElementById('embfull').href = fullURL(EMB==='week' && curW>=1 && curW<=30 ? curW : 0);
