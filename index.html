@@ -1029,6 +1029,7 @@ footer p.rights{ margin-top: 8px; max-width: 70ch; }
 .gl .gl-l{ font-size:.72rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
 .gl .gb{ border:0; border-radius:6px; font:inherit; font-size:.72rem; font-weight:600; padding:5px 8px; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; background:var(--t); color:var(--c); }
 .gl .gb:hover{ filter:brightness(.96); }
+.gl .gb.gm{ background:var(--c); color:#fff; text-align:center; padding:5px 4px; }
 .gl .gbrk{ grid-row:1 / span 5; background:var(--sem-tint); border-radius:4px; height:100%; }
 .gl .gd{ text-align:center; color:var(--deadline); font-size:.9rem; line-height:1; cursor:pointer; background:none; border:0; padding:2px 0; }
 .u5c{ --c:var(--u5); --t:var(--phase3-tint); }
@@ -1265,7 +1266,7 @@ header.top .intro p.jump{ max-width:none; }
       <div id="platcard"></div>
     </section>
 
-    <div class="embbar"><span id="embnote"></span><a id="embfull" href="https://jaapdemaat.github.io/stage2-timetable/" target="_blank" rel="noopener">Full timetable ↗</a></div>
+    <div class="embbar"><span id="embnote"></span><a id="embfull" href="./" target="_blank" rel="noopener">Full timetable ↗</a></div>
   </main>
 </div>
 
@@ -1553,9 +1554,11 @@ function glanceHTML(bi){
     const parts = a<=bk.brkAfter && z>bk.brkAfter ? [[a,bk.brkAfter],[bk.brkAfter+1,z]] : [[a,z]];
     return parts.map(([p,q],i)=>`<button type="button" class="gb ${cls}" style="grid-row:${row};grid-column:${col(p)} / ${col(q)+1}" data-unit="${key}" title="${esc(label)}">${i===0?esc(label):esc(label.split(' · ')[0])+' (cont.)'}</button>`).join('');
   };
+  // midpoint peer reviews: solid pill on the session itself, in the unit's own row
+  const ms = (row, w, day, cat, cls) => { const i = EV.findIndex(e => e.w===w && e.day===day && e.cat===cat); return i<0 ? '' : `<button type="button" class="gb gm ${cls}" style="grid-row:${row};grid-column:${col(w)}" data-ev="${i}" title="${esc(EV[i].title)} · Week ${w}">Midpoint</button>`; };
   if (bi===1){
-    h += `<div class="gl-l" style="grid-row:2">Unit 5</div>` + bar(2,1,5,'u5c','Phase 1 · Research Frameworks','u5p1') + bar(2,6,8,'u5c','Phase 2 · Positioning','u5p2') + bar(2,9,13,'u5c','Phase 3 · Critical Practice','u5p3') + bar(2,14,15,'u5c','EOTO','eoto');
-    h += `<div class="gl-l" style="grid-row:3">Unit 6</div>` + bar(3,1,5,'u6c','Platform Project 1','pp1') + bar(3,7,11,'u6c','Platform Project 2','pp2') + bar(3,12,13,'u6c','Hand-in prep','u6');
+    h += `<div class="gl-l" style="grid-row:2">Unit 5</div>` + bar(2,1,5,'u5c','Phase 1 · Research Frameworks','u5p1') + bar(2,6,7,'u5c','Phase 2 · Positioning','u5p2') + ms(2,8,'wed','u5','u5c') + bar(2,9,13,'u5c','Phase 3 · Critical Practice','u5p3') + bar(2,14,15,'u5c','EOTO','eoto');
+    h += `<div class="gl-l" style="grid-row:3">Unit 6</div>` + bar(3,1,5,'u6c','Platform Project 1','pp1') + ms(3,6,'thu','u6','u6c') + bar(3,7,11,'u6c','Platform Project 2','pp2') + bar(3,12,13,'u6c','Hand-in prep','u6');
   } else {
     h += `<div class="gl-l" style="grid-row:2">U7 Practices</div>` + bar(2,16,20,'u7c','GCD Practices · Block 1','gp1') + bar(2,21,25,'u7c','GCD Practices · Block 2','gp2');
     h += `<div class="gl-l" style="grid-row:3">U7 Platforms</div>` + bar(3,16,20,'u7c','Platform KE Project','kep') + bar(3,21,24,'u7c','Platform Project 2','pp27') + bar(3,26,30,'u8c','Unit 8 · Creative Unions','u8');
@@ -1785,7 +1788,7 @@ renderStatus(); renderDeadlines(); renderBlock();
 document.getElementById('foot').innerHTML = `Weeks follow <a href="https://www.arts.ac.uk/students/term-dates" target="_blank" rel="noopener">UAL term dates</a>. For deadlines and what to submit, Moodle is the official record. For session times and rooms, check <a href="${CELCAT}" target="_blank" rel="noopener">My Timetable</a>.`;
 setView(mq.matches ? 'list' : 'grid');
 /* ---------- embed views + deep links ---------- */
-const FULL = 'https://jaapdemaat.github.io/stage2-timetable/';
+const FULL = new URL('./', location.href).href.split('?')[0].split('#')[0]; // this copy's own address, so the file works on any host
 const qd = new URLSearchParams(location.search).get('date');
 const fullURL = (w) => FULL + '?' + [w?'week='+w:'', qd?'date='+qd:''].filter(Boolean).join('&') + (w?'#row-'+w:'');
 function renderEDL(){
